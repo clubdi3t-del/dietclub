@@ -89,7 +89,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue)}
 .stick{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:520px;margin:0 auto;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));font-size:12.5px;color:var(--muted);transform:translateY(110%);transition:.3s;z-index:5}
 .stick.on{transform:none}.stick a{flex:none;background:var(--navy);color:#fff;border-radius:12px;padding:9px 16px;font-weight:800;font-size:14px;text-decoration:none}
 .strip{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:14px;box-shadow:0 8px 24px rgba(10,38,71,.07)}.strip img{width:36px;height:36px;border-radius:50%}.strip b{font-size:14px;color:var(--navy)}.strip small{display:block;font-size:11.5px;color:var(--muted)}.strip a{color:var(--blue);font-weight:700;text-decoration:none}
-.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.tools div{background:#f0f7ff;border-radius:12px;padding:8px 4px;text-align:center;font-size:18px}.tools b{display:block;font-size:15px;color:var(--navy)}.tools small{font-size:11px;color:var(--muted)}
+.tools{display:block;gap:8px;margin-top:14px}.tools .wt{background:#f0f7ff;border-radius:12px;padding:9px 12px;font-size:14px;color:#0f4c8a}.tools .wt b{display:inline;font-size:15px}.tools b{display:block;font-size:15px;color:var(--navy)}.tools small{font-size:11px;color:var(--muted)}
 .tip{background:linear-gradient(135deg,#fffaf0,#fff);border:1.5px solid #fde3a7}.tip .dn{margin-right:auto;font-size:12px;font-weight:500;color:var(--muted)}.tp{font-size:17px;font-weight:700;line-height:1.8;margin:0;color:#3f2d00}
 .tpf{display:flex;justify-content:space-between;font-size:12px;color:#a16207;margin-top:10px}
 .hs{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:6px}h2 .hs{display:inline;margin:0 6px 0 0}
@@ -199,7 +199,7 @@ function render(){
  <div class="card"><h2><i>📋</i>بياناتك</h2>
   <div class="stats"><div><b>${esc(C.age||"—")}</b><small>العمر</small></div><div><b>${esc(C.height||"—")}</b><small>الطول سم</small></div><div><b>${esc(C.weight||"—")}</b><small>الوزن كغ</small></div><div><b>${target||"—"}</b><small>الوزن المناسب</small></div></div>
   ${bmi?`<div class="bmi"><div class="t"><span>مؤشر كتلة الجسم</span><b>${bmi.toFixed(1)} • ${bmiTxt}</b></div><div class="sc"><span class="pin" style="right:${100-bmiPos}%"></span></div><div class="lb" style="direction:ltr"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div></div>`:""}
-  ${water||kcal?`<div class="tools">${water?`<div>💧<b>${water} لتر</b><small>ماء باليوم</small></div>`:""}${kcal?`<div>🔥<b>~${kcal}</b><small>سعرة مناسبة لك</small></div>`:""}${prot?`<div>🥚<b>${prot} غ</b><small>بروتين باليوم</small></div>`:""}</div>`:""}</div>
+  ${water?`<div class="tools">${`<div class="wt">💧 تحتاج تقريباً <b>${water} لتر</b> ماء باليوم</div>`}</div>`:""}</div>
 
  <div class="card fork"><h2><i>🛤️</i>طريقك من هنا</h2>
   <div class="now"><div class="nl">📍 وضعك الحين</div>${arr(C.symptoms).map(s=>`<div class="sy">• ${esc(s)}</div>`).join("")}
@@ -229,17 +229,6 @@ function render(){
   <div class="chg">${K1.ch.map((t,i)=>{const open=i<=DN,done=ST.ch[i];return `<button class="cd ${done?"ok":""} ${i===Math.min(DN,6)&&!done?"now":""}" data-ch="${i}" ${open?"":"disabled"}><b>${done?"✓":i+1}</b><span>${open?esc(t):"🔒 يفتح بعد "+(i-DN)+" يوم"}</span></button>`}).join("")}</div>
   <div class="chp"><i style="width:${Object.values(ST.ch).filter(Boolean).length/7*100}%"></i></div>
   <small class="hs">أنجزت ${Object.values(ST.ch).filter(Boolean).length} من 7 • كل يوم يفتح تحدي جديد</small></div>
-
- <div class="card"><h2><i>🍽️</i>يومك المقترح</h2>
-  <div class="meal">${DAY.map(([m,f])=>`<div><b>${m}</b><span>${esc(f)}</span></div>`).join("")}</div>
-  <div class="yn"><div><b>✅ تساعدك</b>${DO.map(x=>`<span>${esc(x)}</span>`).join("")}</div><div><b>✋ خففها</b>${AV.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>
-  <small class="hs">* مثال عام. برنامجك الكامل يكون حسب أكل بيتك وبعد مراجعة الدكتور.</small></div>
-
- ${C.weight?`<div class="card"><h2><i>⚖️</i>تابع وزنك</h2>
-  ${(()=>{const W=[{d:ST.first,w:+C.weight,s:1}].concat(ST.w);const mn=Math.min(...W.map(x=>x.w),target||99)-1,mx=Math.max(...W.map(x=>x.w))+1,X=i=>W.length<2?150:10+i*(280/(W.length-1)),Y=v=>8+(mx-v)/(mx-mn)*74;
-    return `<svg viewBox="0 0 300 100" class="wch">${target?`<line x1="0" x2="300" y1="${Y(target)}" y2="${Y(target)}" stroke="#16a34a" stroke-dasharray="5 5"/><text x="296" y="${Y(target)-4}" font-size="9" text-anchor="end" fill="#16a34a">الهدف ${target}</text>`:""}<polyline points="${W.map((x,i)=>X(i)+","+Y(x.w)).join(" ")}" fill="none" stroke="#1a73f5" stroke-width="2.5"/>${W.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.w)}" r="4" fill="#fff" stroke="#1a73f5" stroke-width="2"/><text x="${X(i)}" y="${Y(x.w)+16}" font-size="9" text-anchor="middle" fill="#374151">${x.w}</text>`).join("")}</svg>
-    <div class="wl">${W.length>1?`<span>${(W[W.length-1].w-W[0].w)<=0?"🎉 نزلت":"زدت"} <b dir="ltr">${Math.abs(W[W.length-1].w-W[0].w).toFixed(1)} كغ</b> من ${new Date(W[0].d).toLocaleDateString("ar")}</span>`:"<span>سجّل وزنك كل أسبوع وشوف تقدمك هنا</span>"}</div>`})()}
-  <div class="wf"><input id="wIn" type="number" step="0.1" inputmode="decimal" placeholder="وزنك اليوم (كغ)"><button id="wSave">حفظ</button></div></div>`:""}
 
  <div class="card" id="pay"><h2><i>💳</i>اشترك وابدأ برنامجك</h2>
   <div class="plans">${plans.map(k=>`<button class="pl ${SEL===k?"on":""}" data-pl="${k}">${k==="6"?'<em>الأنسب لحالتك</em>':""}<b>${PL[k].t}</b><small>${PL[k].d||"&nbsp;"}</small>${PR[k]?`<span>${PR[k]}$${cur?` ≈ ${(PR[k]*cur[1]).toLocaleString("en",{maximumFractionDigits:cur[1]<1?2:0})} ${esc(cur[0])}`:""}</span>`:""}</button>`).join("")}</div>
@@ -279,8 +268,7 @@ function track(ev,extra){const body=JSON.stringify({event:ev,lead:C.id||null,nam
 track("report_opened",{visits:ST.visits,day:DN+1});
 function goPay(k){const pr=PR[SEL],base=(CFG.links||{})[k];if(!base){toast("رابط الدفع غير متوفر حالياً، تواصل معنا");return}
  const url=pr?base.replace("{usd}",pr):base.replace(/[?&][^=]+=\{usd\}/,"");track("pay_clicked",{method:k,url});toast("جاري تحويلك لصفحة الدفع…");setTimeout(()=>location.href=url,400)}
-document.addEventListener("click",e=>{const cc=e.target.closest("[data-ch]");if(cc&&!cc.disabled){const i=cc.dataset.ch;ST.ch[i]=!ST.ch[i];saveST();if(ST.ch[i])track("challenge_done",{day:+i+1});const y=scrollY;render();scrollTo(0,y);return}
- if(e.target.id==="wSave"){const v=+$("#wIn").value;if(v>30&&v<300){ST.w.push({d:Date.now(),w:v});saveST();track("weight_logged",{weight:v});toast("تم حفظ وزنك ✓");const y=scrollY;render();scrollTo(0,y)}else toast("اكتب وزن صحيح");return}const py=e.target.closest("[data-pay]");if(py){goPay(py.dataset.pay);return}const pl=e.target.closest("[data-pl]");if(pl){SEL=pl.dataset.pl;const y=scrollY;render();scrollTo(0,y);return}const c=e.target.closest("[data-c]");if(c){navigator.clipboard?.writeText(c.dataset.c);toast("تم النسخ ✓")}
+document.addEventListener("click",e=>{const cc=e.target.closest("[data-ch]");if(cc&&!cc.disabled){const i=cc.dataset.ch;ST.ch[i]=!ST.ch[i];saveST();if(ST.ch[i])track("challenge_done",{day:+i+1});const y=scrollY;render();scrollTo(0,y);return}const py=e.target.closest("[data-pay]");if(py){goPay(py.dataset.pay);return}const pl=e.target.closest("[data-pl]");if(pl){SEL=pl.dataset.pl;const y=scrollY;render();scrollTo(0,y);return}const c=e.target.closest("[data-c]");if(c){navigator.clipboard?.writeText(c.dataset.c);toast("تم النسخ ✓")}
  const o=e.target.closest(".opts button");if(o){o.parentNode.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===o))}});
 $("#send").onclick=()=>{const v=q=>document.querySelector(`[data-q="${q}"] .on`)?.textContent||"—",g=id=>$("#"+id).value||"—";
  const msg=`بيانات إضافية من ${C.name} (${C.phone||""}):\n• الهدف: ${v("goal")}\n• أمراض/أدوية: ${g("q_med")}\n• حساسية: ${g("q_all")}\n• الوجبات: ${v("meals")}\n• النشاط: ${v("act")}\n• النوم: ${g("q_sleep")}\n• ملاحظة: ${g("q_note")}`;
