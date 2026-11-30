@@ -100,6 +100,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue)}
 .yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.yn div{border-radius:12px;padding:8px}.yn div:first-child{background:#ecfdf3}.yn div:last-child{background:#fff7ed}.yn b{display:block;font-size:13px;margin-bottom:4px}
 .yn span{display:inline-block;font-size:12px;background:#fff;border-radius:8px;padding:2px 7px;margin:2px}
 .wch{direction:ltr;width:100%;height:110px;background:#fafbfd;border-radius:12px}.wl{font-size:13px;margin:6px 0;color:#374151}.wf{display:flex;gap:8px}.wf button{flex:none;border:0;background:var(--navy);color:#fff;border-radius:12px;padding:0 18px;font:inherit;font-weight:800}
+.fork .now{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:12px;text-align:center}
+.pin2{display:block;font-weight:800;color:var(--navy);margin-bottom:8px}.sc3{display:inline-block;background:#fff1f2;color:#be123c;border-radius:999px;padding:5px 12px;margin:3px;font-weight:700;font-size:13.5px}
+.fork .cz{font-size:12px;color:var(--muted);margin-top:6px}
+.road{display:block;width:100%;height:auto;margin:-2px 0 4px}
+.pth{border-radius:18px;padding:14px;margin-top:10px}.pth.good{background:linear-gradient(135deg,#ecfdf3,#f7fffa);border:1.5px solid #86efac}.pth.bad{background:#fafafa;border:1.5px dashed #fca5a5}
+.phd{display:flex;gap:10px;align-items:center}.phd span{font-size:22px}.phd b{display:block;font-size:16px}.good .phd b{color:#15803d}.bad .phd b{color:#b91c1c}.phd small{color:#475569;font-size:13px}
+.hw{margin:10px 0 0;padding-right:20px;font-size:14px;line-height:1.8;color:#334155}
+.rs{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rs small{width:100%;font-weight:800;color:#15803d;font-size:12.5px}.rs span{background:#16a34a;color:#fff;border-radius:10px;padding:6px 12px;font-weight:800;font-size:13.5px}
+.rk{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}.rk span{background:#fff;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
 </style>
 </head>
@@ -202,15 +211,21 @@ function render(){
   ${water?`<div class="tools">${`<div class="wt">💧 تحتاج تقريباً <b>${water} لتر</b> ماء باليوم</div>`}</div>`:""}</div>
 
  <div class="card fork"><h2><i>🛤️</i>طريقك من هنا</h2>
-  <div class="now"><div class="nl">📍 وضعك الحين</div>${arr(C.symptoms).map(s=>`<div class="sy">• ${esc(s)}</div>`).join("")}
+  <div class="now"><span class="pin2">📍 أنت هنا</span>${arr(C.symptoms).map(s=>`<span class="sc3">${esc(s)}</span>`).join("")}
    ${arr(C.causes).length?`<div class="cz">السبب غالباً: ${arr(C.causes).map(esc).join("، ")}</div>`:""}</div>
-  <svg class="fk" viewBox="0 0 300 54" preserveAspectRatio="none"><path d="M150 0 V14 Q150 26 225 30 Q300 34 300 54" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/><path d="M150 0 V14 Q150 26 75 30 Q0 34 0 54" fill="none" stroke="#f87171" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round"/></svg>
-  <div class="paths">
-   <div class="pa good"><div class="ph">✅ طريق العلاج</div><div class="pn">${esc(C.program)}</div>
-    ${arr(C.how).map(s=>`<div class="st">➜ ${esc(s)}</div>`).join("")}
-    <div class="pr">النتيجة:</div>${arr(C.result).map(s=>`<div class="ok2">✓ ${esc(s)}</div>`).join("")}</div>
-   <div class="pa bad"><div class="ph">⚠️ بدون بداية</div><div class="pn">الأعراض تقوى مع الوقت</div>
-    ${(arr(C.risks).length?arr(C.risks):["الأعراض غالباً تستمر أو تزيد",diff>0?"الوزن يميل للزيادة مع الوقت":"","تأثير على النوم والطاقة اليومية"].filter(Boolean)).map(s=>`<div class="no">✕ ${esc(s)}</div>`).join("")}</div></div>
+  <svg class="road" viewBox="0 0 320 120" aria-hidden="true">
+   <path d="M160 0 V34 C160 62 252 64 262 120" fill="none" stroke="#cbd5e1" stroke-width="30" stroke-linecap="round"/>
+   <path d="M160 0 V34 C160 62 68 64 58 120" fill="none" stroke="#e2e8f0" stroke-width="30" stroke-linecap="round"/>
+   <path d="M160 0 V34 C160 62 252 64 262 120" fill="none" stroke="#22c55e" stroke-width="3" stroke-dasharray="9 8"/>
+   <path d="M160 0 V34 C160 62 68 64 58 120" fill="none" stroke="#f87171" stroke-width="3" stroke-dasharray="9 8"/>
+   <g transform="translate(262 50)"><rect x="-44" y="-15" width="88" height="26" rx="8" fill="#16a34a"/><text x="0" y="3" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">مع العلاج</text></g>
+   <g transform="translate(58 50)"><rect x="-44" y="-15" width="88" height="26" rx="8" fill="#ef4444"/><text x="0" y="3" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">بدون بداية</text></g>
+  </svg>
+  <div class="pth good"><div class="phd"><span>✅</span><div><b>طريق العلاج</b><small>${esc(C.program)}</small></div></div>
+   ${arr(C.how).length?`<ol class="hw">${arr(C.how).map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:""}
+   <div class="rs"><small>توصل إلى</small>${arr(C.result).map(s=>`<span>✓ ${esc(s)}</span>`).join("")}</div></div>
+  <div class="pth bad"><div class="phd"><span>⚠️</span><div><b>إذا ما بدأت</b><small>الأعراض غالباً تقوى مع الوقت</small></div></div>
+   <div class="rk">${(arr(C.risks).length?arr(C.risks):["الأعراض غالباً تستمر أو تزيد",diff>0?"الوزن يميل للزيادة مع الوقت":"","تأثير على النوم والطاقة اليومية"].filter(Boolean)).map(s=>`<span>✕ ${esc(s)}</span>`).join("")}</div></div>
   ${C.doctor!==false&&/حرق|ألم|سكر|ضغط|مستمر/.test((C.complaint||"")+arr(C.symptoms).join(""))?`<div class="warn">⚕️ الأعراض المستمرة تحتاج مراجعة الطبيب، وأي دواء يكون منه.</div>`:""}</div>
 
  ${diff>0?`<div class="card res"><h2><i>🎯</i>رحلة وزنك</h2>
