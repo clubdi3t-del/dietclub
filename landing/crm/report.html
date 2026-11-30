@@ -88,6 +88,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue)}
 .faq details{border-top:1px solid var(--line);padding:10px 0}.faq summary{cursor:pointer;font-weight:700;font-size:14.5px}.faq p{margin:6px 0 0;color:#4b5563;font-size:14px;line-height:1.7}
 .stick{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:520px;margin:0 auto;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));font-size:12.5px;color:var(--muted);transform:translateY(110%);transition:.3s;z-index:5}
 .stick.on{transform:none}.stick a{flex:none;background:var(--navy);color:#fff;border-radius:12px;padding:9px 16px;font-weight:800;font-size:14px;text-decoration:none}
+.strip{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:14px;box-shadow:0 8px 24px rgba(10,38,71,.07)}.strip img{width:36px;height:36px;border-radius:50%}.strip b{font-size:14px;color:var(--navy)}.strip small{display:block;font-size:11.5px;color:var(--muted)}.strip a{color:var(--blue);font-weight:700;text-decoration:none}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.tools div{background:#f0f7ff;border-radius:12px;padding:8px 4px;text-align:center;font-size:18px}.tools b{display:block;font-size:15px;color:var(--navy)}.tools small{font-size:11px;color:var(--muted)}
+.tip{background:linear-gradient(135deg,#fffaf0,#fff);border:1.5px solid #fde3a7}.tip .dn{margin-right:auto;font-size:12px;font-weight:500;color:var(--muted)}.tp{font-size:17px;font-weight:700;line-height:1.8;margin:0;color:#3f2d00}
+.tpf{display:flex;justify-content:space-between;font-size:12px;color:#a16207;margin-top:10px}
+.hs{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:6px}h2 .hs{display:inline;margin:0 6px 0 0}
+.chg{display:grid;gap:6px}.cd{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;text-align:right;cursor:pointer}
+.cd b{flex:none;width:26px;height:26px;border-radius:8px;background:#f1f5f9;display:grid;place-items:center;font-size:13px}.cd.ok{background:#ecfdf3;border-color:#86efac}.cd.ok b{background:var(--green);color:#fff}.cd.now{border-color:var(--blue);box-shadow:0 0 0 3px #e0edff}.cd:disabled{opacity:.5;cursor:default}
+.chp{height:8px;border-radius:9px;background:#eef0f3;margin-top:10px;overflow:hidden}.chp i{display:block;height:100%;background:var(--green)}
+.meal{display:grid;gap:6px}.meal div{display:flex;gap:10px;background:#f8fafc;border-radius:10px;padding:8px 10px;font-size:14px}.meal b{flex:none;width:58px;color:var(--blue);font-size:13px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.yn div{border-radius:12px;padding:8px}.yn div:first-child{background:#ecfdf3}.yn div:last-child{background:#fff7ed}.yn b{display:block;font-size:13px;margin-bottom:4px}
+.yn span{display:inline-block;font-size:12px;background:#fff;border-radius:8px;padding:2px 7px;margin:2px}
+.wch{direction:ltr;width:100%;height:110px;background:#fafbfd;border-radius:12px}.wl{font-size:13px;margin:6px 0;color:#374151}.wf{display:flex;gap:8px}.wf button{flex:none;border:0;background:var(--navy);color:#fff;border-radius:12px;padding:0 18px;font:inherit;font-weight:800}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
 </style>
 </head>
@@ -118,6 +130,51 @@ const arr=v=>Array.isArray(v)?v:String(v||"").split(/\n|،|,|\./).map(x=>x.trim(
 const toast=t=>{toast_.textContent=t;toast_.classList.add("on");setTimeout(()=>toast_.classList.remove("on"),1800)};const toast_=$("#toast");
 const H=C.height/100,bmi=C.weight&&C.height?C.weight/(H*H):null,target=C.target||(C.height?Math.round(22.5*H*H):null),diff=bmi&&target?Math.max(0,+(C.weight-target).toFixed(1)):0;
 const male=/ذكر|رجل/.test(C.gender||"");
+
+// ===== محتوى مفيد حسب الحالة (يتغير كل يوم حتى يرجع العميل) =====
+const KB={
+ heart:{re:/حرق|حموض|ارتجاع/,name:"حرقة المعدة",
+  tips:["خلّ 3 ساعات بين العشا والنوم، التمدد بعد الأكل يرجّع الحمض للمريء.","ارفع راس السرير 15 سم إذا الحرقة تجيك بالليل، المخدة لحالها ما تكفي.","القهوة والشاي بعد الأكل، مو على معدة فاضية.","5 وجبات صغيرة تريح المعدة أكثر من 3 وجبات كبيرة.","جرب أسبوع بدون حار وصلصة طماطم مركزة، وشوف الفرق بنفسك.","الملابس والحزام الضيق على البطن يزيدون الحرقة.","امضغ لين ما تصير اللقمة ناعمة، معدتك تشتغل أقل.","النوم على الجنب اليسار يقلل الحرقة الليلية."],
+  doF:["الشوفان","الموز","الخيار","دجاج مشوي","لبن قليل الدسم","خضار مطبوخة"],avoid:["المقليات","الحار","الغازيات","الشوكولاتة","الحمضيات على الريق"],
+  day:[["الفطور","شوفان بحليب قليل الدسم + موزة"],["سناك","خيار + كوب لبن"],["الغداء","دجاج مشوي + 5 ملاعق أرز + خضار مطبوخة"],["العشا","لبنة قليلة الدسم + خبز أسمر (قبل النوم بـ3 ساعات)"]],
+  ch:["عشا قبل النوم بـ3 ساعات","بدّل الغازي بماء أو لبن","امشِ 10 دقائق بعد الغدا","قهوتك بعد الفطور مو قبله","سجّل الأكلة اللي سببت حرقة","قسّم وجبة كبيرة لوجبتين","نم على جنبك اليسار"]},
+ bloat:{re:/انتفاخ|غاز|قولون|إمساك|امساك|هضم/,name:"الانتفاخ والقولون",
+  tips:["الأكل السريع يدخل هوا مع اللقمة، وهذا أكبر سبب للانتفاخ.","انقع البقوليات واطبخها زين، تخف غازاتها.","اشرب الماء بين الوجبات، مو كمية كبيرة أثناء الأكل.","مشي 10 دقائق بعد الأكل يحرك الغازات.","العلك والمصاص يدخلون هوا للمعدة.","زيد الألياف تدريجياً، الزيادة المفاجئة تسبب انتفاخ.","لاحظ: هل الحليب يسبب لك انتفاخ؟ جرب لبن بدله.","شاي الشمر أو الزنجبيل بعد الأكل يريح البطن."],
+  doF:["الزنجبيل","الكمون","البابونج","الشمر","الأرز","كوسا مطبوخة"],avoid:["الغازيات","الملفوف النيء","البصل النيء","العلك","المحليات الصناعية"],
+  day:[["الفطور","بيض مسلوق + خبز أسمر + خيار"],["سناك","موزة + كوب بابونج"],["الغداء","سمك مشوي + أرز + كوسا مطبوخة"],["العشا","لبن + 3 ملاعق شوفان"]],
+  ch:["كل وجبتك في 20 دقيقة","كوب ماء دافي الصبح","امشِ 10 دقائق بعد الغدا","يوم بدون غازيات","شاي زنجبيل أو شمر بعد الأكل","سجّل وقت الانتفاخ ووش أكلت","بدون علك ومصاص"]},
+ sugar:{re:/سكر/,name:"السكري",
+  tips:["ابدأ وجبتك بالسلطة، بعدها البروتين، وآخر شي النشويات.","التمر حبتين بس، ومع لبن أو مكسرات.","مشي 15 دقيقة بعد الأكل ينزل السكر بشكل واضح.","الخبز الأسمر بدل الأبيض.","لا تفوّت وجبة، يسبب هبوط وبعده ارتفاع.","العصير حتى الطبيعي يرفع السكر بسرعة، كل الفاكهة كاملة.","قيس السكر قبل الأكل وبعده بساعتين وسجّله."],
+  doF:["الخضار الورقية","البقوليات","الشوفان","السمك","مكسرات نيئة","القرفة"],avoid:["العصائر","الحلويات","الخبز الأبيض","المشروبات المحلّاة"],
+  day:[["الفطور","بيض + خبز أسمر + خضار"],["سناك","حبتين تمر + 5 حبات لوز"],["الغداء","سلطة أولاً + دجاج + 4 ملاعق أرز بني"],["العشا","لبن + خيار"]],
+  ch:["السلطة أول الوجبة","امشِ 15 دقيقة بعد الغدا","بدّل العصير بفاكهة كاملة","قيس السكر قبل وبعد الأكل","كوب ماء قبل كل وجبة","يوم بدون حلويات","نوم 7 ساعات"]},
+ bp:{re:/ضغط/,name:"الضغط",
+  tips:["ذوق الأكل قبل ما تضيف ملح.","المخللات والأجبان المالحة أكبر مصدر للملح المخفي.","الموز والسبانخ فيها بوتاسيوم يساعد على توازن الضغط.","الأكل الجاهز والمعلبات مليانة ملح.","مشي 30 دقيقة باليوم يساعد على نزول الضغط.","القهوة كوب أو كوبين بس.","5 دقائق تنفس عميق تهدي التوتر."],
+  doF:["الموز","السبانخ","الشوفان","لبن قليل الدسم","السمك","الثوم"],avoid:["المخللات","الشيبس","الأجبان المالحة","المعلبات","مكعبات المرق"],
+  ch:["بدون ملح إضافي على السفرة","بدّل الشيبس بفاكهة","امشِ 30 دقيقة","ليمون وبهارات بدل الملح","قيس الضغط وسجّله","يوم بدون معلبات","5 دقائق تنفس عميق"]},
+ pcos:{re:/تكيس|هرمون|دورة/,name:"التكيس والهرمونات",
+  tips:["البروتين بكل وجبة يقلل الرغبة بالسكريات.","النوم المنتظم يساعد توازن الهرمونات.","تمارين المقاومة 3 مرات بالأسبوع تحسن حساسية الإنسولين.","الحرمان الشديد يسبب نوبات أكل، الاعتدال أفضل.","سجّلي دورتك مع وزنك، تفهمين جسمك أكثر.","قللي السكريات البسيطة والخبز الأبيض."],
+  doF:["البيض","السمك","البقوليات","الخضار","المكسرات","الشوفان"],avoid:["السكريات","الخبز الأبيض","الوجبات السريعة","المشروبات المحلّاة"],
+  ch:["بروتين بكل وجبة","نوم قبل 12","تمرين مقاومة 20 دقيقة","يوم بدون سكر مضاف","كوب ماء كل ساعتين","سجّلي مزاجك وأكلك","مشي 20 دقيقة"]},
+ weight:{re:/وزن|كرش|سمن|رشاق|دهون/,name:"الوزن",
+  tips:["كوب ماء قبل كل وجبة يقلل الأكل بشكل ملحوظ.","خلّ نص صحنك خضار.","البروتين يشبعك أطول من النشويات.","لا تشرب سعراتك: العصائر والكرك المحلّى.","قلة النوم تزيد الجوع في اليوم الثاني.","وزّن نفسك مرة بالأسبوع، نفس اليوم ونفس الوقت.","7000 خطوة باليوم بداية ممتازة.","الأكل قدام الشاشة يخليك تاكل أكثر بدون ما تحس."],
+  doF:["الخضار","الدجاج والسمك المشوي","البيض","اللبن","فاكهة كاملة","الشوفان"],avoid:["المقليات","الحلويات","المشروبات المحلّاة","الأكل الجاهز"],
+  day:[["الفطور","بيض + خبز أسمر + خضار"],["سناك","حبة فاكهة"],["الغداء","نص صحن خضار + بروتين + 4 ملاعق أرز"],["العشا","لبن + خيار"]],
+  ch:["كوب ماء قبل كل وجبة","نص صحنك خضار","يوم بدون مشروبات محلّاة","7000 خطوة","عشا خفيف قبل الساعة 8","بدون أكل قدام الشاشة","سجّل وزنك الصبح"]}};
+const txt=(C.complaint||"")+" "+arr(C.symptoms).join(" ")+" "+(C.program||"");
+const CATS=Object.keys(KB).filter(k=>k!=="weight"&&KB[k].re.test(txt));if(diff>0||!CATS.length)CATS.push("weight");
+const K1=KB[CATS[0]],K2=CATS[1]?KB[CATS[1]]:null;
+const TIPS=K2?K1.tips.flatMap((t,i)=>[t,K2.tips[i]]).filter(Boolean):K1.tips;
+const uniq=a=>[...new Set(a)];
+const DO=uniq(K1.doF.concat(K2?K2.doF:[])).slice(0,7),AV=uniq(K1.avoid.concat(K2?K2.avoid:[])).slice(0,6),DAY=K1.day||KB.weight.day;
+// حالة العميل محفوظة على جهازه
+const SK="rep_"+(C.id||C.phone||C.name);let ST={};try{ST=JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){}
+const d0=new Date();d0.setHours(0,0,0,0);if(!ST.first){ST.first=d0.getTime()}ST.visits=(ST.visits||0)+1;ST.ch=ST.ch||{};ST.w=ST.w||[];
+const saveST=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};saveST();
+const DN=Math.floor((d0-ST.first)/864e5);   // كم يوم من أول فتح
+const water=C.weight?(C.weight*0.033).toFixed(1):null;
+const kcal=C.weight&&C.height&&C.age?Math.round(((10*C.weight)+(6.25*C.height)-(5*C.age)+(male?5:-161))*1.35-(diff>0?450:0)):null;
+const prot=target?Math.round(target*1.2):null;
 // ===== التوقعات (تقريبية: ~0.5–0.75 كغ أسبوعياً) =====
 const step=w=>Math.min(diff,+(w*0.6).toFixed(1));
 function render(){
@@ -137,15 +194,12 @@ function render(){
    ${m.fields.map(([k,v])=>`<div class="row"><small>${esc(k)}</small><b>${esc(v)}</b><button class="cp" data-c="${esc(v)}">نسخ</button></div>`).join("")}
    ${m.note?`<div class="warn">${esc(m.note)}</div>`:""}</div></details>`).join("");
  $("#main").innerHTML=`
- <div class="card trust">
-  <div class="sp"><div class="spa" style="background:#fff;padding:6px"><img src="https://di3t-club.com/images/lead/logo.ico" alt="di3t.club" style="width:100%;height:100%;object-fit:contain;border-radius:50%" onerror="this.replaceWith('DC');this.parentNode.style.background=''"></div><div><b>دايت كلوب | مركز التغذية العلاجية</b><small>فريق أخصائيات تغذية علاجية • تحت إشراف فريق طبي استشاري</small></div></div>
-  <div class="tn"><div><b>+${CEN.subscribers}</b><small>مشترك</small></div><div><b>+${CEN.clients}</b><small>عميل</small></div><div><b>2018</b><small>منذ</small></div></div>
-  <div class="lic">🏛️ المركز مرخّص برقم التصريح <b dir="ltr">${esc(CEN.license)}</b> • منذ ${esc(CEN.issued)}</div>
-  <a class="rl" href="${esc(CEN.results)}" target="_blank" rel="noopener">شوف نتائج عملائنا الحقيقية ←</a></div>
+ <div class="strip"><img src="https://di3t-club.com/images/lead/logo.ico" alt="" onerror="this.remove()"><div><b>دايت كلوب | مركز التغذية العلاجية</b><small>ترخيص ${esc(CEN.license)} • +${CEN.subscribers} مشترك • منذ 2018 • <a href="${esc(CEN.results)}" target="_blank" rel="noopener">نتائج عملائنا</a></small></div></div>
 
  <div class="card"><h2><i>📋</i>بياناتك</h2>
   <div class="stats"><div><b>${esc(C.age||"—")}</b><small>العمر</small></div><div><b>${esc(C.height||"—")}</b><small>الطول سم</small></div><div><b>${esc(C.weight||"—")}</b><small>الوزن كغ</small></div><div><b>${target||"—"}</b><small>الوزن المناسب</small></div></div>
-  ${bmi?`<div class="bmi"><div class="t"><span>مؤشر كتلة الجسم</span><b>${bmi.toFixed(1)} • ${bmiTxt}</b></div><div class="sc"><span class="pin" style="right:${100-bmiPos}%"></span></div><div class="lb" style="direction:ltr"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div></div>`:""}</div>
+  ${bmi?`<div class="bmi"><div class="t"><span>مؤشر كتلة الجسم</span><b>${bmi.toFixed(1)} • ${bmiTxt}</b></div><div class="sc"><span class="pin" style="right:${100-bmiPos}%"></span></div><div class="lb" style="direction:ltr"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div></div>`:""}
+  ${water||kcal?`<div class="tools">${water?`<div>💧<b>${water} لتر</b><small>ماء باليوم</small></div>`:""}${kcal?`<div>🔥<b>~${kcal}</b><small>سعرة مناسبة لك</small></div>`:""}${prot?`<div>🥚<b>${prot} غ</b><small>بروتين باليوم</small></div>`:""}</div>`:""}</div>
 
  <div class="card fork"><h2><i>🛤️</i>طريقك من هنا</h2>
   <div class="now"><div class="nl">📍 وضعك الحين</div>${arr(C.symptoms).map(s=>`<div class="sy">• ${esc(s)}</div>`).join("")}
@@ -166,6 +220,26 @@ function render(){
    <div><b>بعد شهر</b><p>حوالي <b>-${step(4.3)} كغ</b> • طاقة أعلى وأكل منتظم</p></div>
    <div><b>بعد 3 أشهر</b><p>حوالي <b>-${step(13)} كغ</b> • عادة ثابتة تكمل معك</p></div></div>
   <small style="color:#93b4dc;display:block;margin-top:10px">* أرقام تقريبية وتختلف حسب الالتزام والحالة الصحية.</small></div>`:""}
+
+ <div class="card tip"><h2><i>🌟</i>نصيحة اليوم <span class="dn">${new Date().toLocaleDateString("ar",{weekday:"long"})}</span></h2>
+  <p class="tp">${esc(TIPS[DN%TIPS.length])}</p>
+  <div class="tpf"><span>عن: ${esc(K1.name)}${K2?" و"+esc(K2.name):""}</span><span>⏰ نصيحة جديدة بكرة</span></div></div>
+
+ <div class="card"><h2><i>🏁</i>تحدي 7 أيام <small class="hs">ابدأ الحين، حتى قبل الاشتراك</small></h2>
+  <div class="chg">${K1.ch.map((t,i)=>{const open=i<=DN,done=ST.ch[i];return `<button class="cd ${done?"ok":""} ${i===Math.min(DN,6)&&!done?"now":""}" data-ch="${i}" ${open?"":"disabled"}><b>${done?"✓":i+1}</b><span>${open?esc(t):"🔒 يفتح بعد "+(i-DN)+" يوم"}</span></button>`}).join("")}</div>
+  <div class="chp"><i style="width:${Object.values(ST.ch).filter(Boolean).length/7*100}%"></i></div>
+  <small class="hs">أنجزت ${Object.values(ST.ch).filter(Boolean).length} من 7 • كل يوم يفتح تحدي جديد</small></div>
+
+ <div class="card"><h2><i>🍽️</i>يومك المقترح</h2>
+  <div class="meal">${DAY.map(([m,f])=>`<div><b>${m}</b><span>${esc(f)}</span></div>`).join("")}</div>
+  <div class="yn"><div><b>✅ تساعدك</b>${DO.map(x=>`<span>${esc(x)}</span>`).join("")}</div><div><b>✋ خففها</b>${AV.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>
+  <small class="hs">* مثال عام. برنامجك الكامل يكون حسب أكل بيتك وبعد مراجعة الدكتور.</small></div>
+
+ ${C.weight?`<div class="card"><h2><i>⚖️</i>تابع وزنك</h2>
+  ${(()=>{const W=[{d:ST.first,w:+C.weight,s:1}].concat(ST.w);const mn=Math.min(...W.map(x=>x.w),target||99)-1,mx=Math.max(...W.map(x=>x.w))+1,X=i=>W.length<2?150:10+i*(280/(W.length-1)),Y=v=>8+(mx-v)/(mx-mn)*74;
+    return `<svg viewBox="0 0 300 100" class="wch">${target?`<line x1="0" x2="300" y1="${Y(target)}" y2="${Y(target)}" stroke="#16a34a" stroke-dasharray="5 5"/><text x="296" y="${Y(target)-4}" font-size="9" text-anchor="end" fill="#16a34a">الهدف ${target}</text>`:""}<polyline points="${W.map((x,i)=>X(i)+","+Y(x.w)).join(" ")}" fill="none" stroke="#1a73f5" stroke-width="2.5"/>${W.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.w)}" r="4" fill="#fff" stroke="#1a73f5" stroke-width="2"/><text x="${X(i)}" y="${Y(x.w)+16}" font-size="9" text-anchor="middle" fill="#374151">${x.w}</text>`).join("")}</svg>
+    <div class="wl">${W.length>1?`<span>${(W[W.length-1].w-W[0].w)<=0?"🎉 نزلت":"زدت"} <b dir="ltr">${Math.abs(W[W.length-1].w-W[0].w).toFixed(1)} كغ</b> من ${new Date(W[0].d).toLocaleDateString("ar")}</span>`:"<span>سجّل وزنك كل أسبوع وشوف تقدمك هنا</span>"}</div>`})()}
+  <div class="wf"><input id="wIn" type="number" step="0.1" inputmode="decimal" placeholder="وزنك اليوم (كغ)"><button id="wSave">حفظ</button></div></div>`:""}
 
  <div class="card" id="pay"><h2><i>💳</i>اشترك وابدأ برنامجك</h2>
   <div class="plans">${plans.map(k=>`<button class="pl ${SEL===k?"on":""}" data-pl="${k}">${k==="6"?'<em>الأنسب لحالتك</em>':""}<b>${PL[k].t}</b><small>${PL[k].d||"&nbsp;"}</small>${PR[k]?`<span>${PR[k]}$${cur?` ≈ ${(PR[k]*cur[1]).toLocaleString("en",{maximumFractionDigits:cur[1]<1?2:0})} ${esc(cur[0])}`:""}</span>`:""}</button>`).join("")}</div>
@@ -202,10 +276,11 @@ addEventListener("scroll",()=>{const pay=$("#pay"),fk=document.querySelector(".f
 // ===== تتبع: يوصل للأخصائية ثم يحول على رابط الدفع =====
 function track(ev,extra){const body=JSON.stringify({event:ev,lead:C.id||null,name:C.name,phone:C.phone,country:C.country,plan:SEL,at:new Date().toISOString(),...extra});
  if(!CFG.track)return;try{navigator.sendBeacon?navigator.sendBeacon(CFG.track,new Blob([body],{type:"text/plain"})):fetch(CFG.track,{method:"POST",body,keepalive:true})}catch(e){}}
-track("report_opened");
+track("report_opened",{visits:ST.visits,day:DN+1});
 function goPay(k){const pr=PR[SEL],base=(CFG.links||{})[k];if(!base){toast("رابط الدفع غير متوفر حالياً، تواصل معنا");return}
  const url=pr?base.replace("{usd}",pr):base.replace(/[?&][^=]+=\{usd\}/,"");track("pay_clicked",{method:k,url});toast("جاري تحويلك لصفحة الدفع…");setTimeout(()=>location.href=url,400)}
-document.addEventListener("click",e=>{const py=e.target.closest("[data-pay]");if(py){goPay(py.dataset.pay);return}const pl=e.target.closest("[data-pl]");if(pl){SEL=pl.dataset.pl;const y=scrollY;render();scrollTo(0,y);return}const c=e.target.closest("[data-c]");if(c){navigator.clipboard?.writeText(c.dataset.c);toast("تم النسخ ✓")}
+document.addEventListener("click",e=>{const cc=e.target.closest("[data-ch]");if(cc&&!cc.disabled){const i=cc.dataset.ch;ST.ch[i]=!ST.ch[i];saveST();if(ST.ch[i])track("challenge_done",{day:+i+1});const y=scrollY;render();scrollTo(0,y);return}
+ if(e.target.id==="wSave"){const v=+$("#wIn").value;if(v>30&&v<300){ST.w.push({d:Date.now(),w:v});saveST();track("weight_logged",{weight:v});toast("تم حفظ وزنك ✓");const y=scrollY;render();scrollTo(0,y)}else toast("اكتب وزن صحيح");return}const py=e.target.closest("[data-pay]");if(py){goPay(py.dataset.pay);return}const pl=e.target.closest("[data-pl]");if(pl){SEL=pl.dataset.pl;const y=scrollY;render();scrollTo(0,y);return}const c=e.target.closest("[data-c]");if(c){navigator.clipboard?.writeText(c.dataset.c);toast("تم النسخ ✓")}
  const o=e.target.closest(".opts button");if(o){o.parentNode.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===o))}});
 $("#send").onclick=()=>{const v=q=>document.querySelector(`[data-q="${q}"] .on`)?.textContent||"—",g=id=>$("#"+id).value||"—";
  const msg=`بيانات إضافية من ${C.name} (${C.phone||""}):\n• الهدف: ${v("goal")}\n• أمراض/أدوية: ${g("q_med")}\n• حساسية: ${g("q_all")}\n• الوجبات: ${v("meals")}\n• النشاط: ${v("act")}\n• النوم: ${g("q_sleep")}\n• ملاحظة: ${g("q_note")}`;
